@@ -1,185 +1,128 @@
 
 # Assignment 2 - Register Analyzer
 
-## Project Overview
+## 1. About the Project
 
-This project demonstrates how registers, memory addressing modes, processor flags, and bitwise operations work in x86-64 Assembly.
+In this assignment, I worked with Assembly language using NASM and SASM.
 
-The program is written in NASM and tested using SASM.
+The main goal was to understand how registers work, how to access memory, how processor flags change and how bitwise operations work.
 
-It demonstrates:
-- General-purpose registers
-- Different register sizes
-- Special-purpose registers
-- Memory addressing modes
-- Processor flags
-- Bitwise operations
+I divided the program into several parts to test everything separately.
 
-## Register Organization
+## 2. Registers
 
-General-purpose registers are used to store data and perform calculations.
+I used the following general-purpose registers:
 
-The main registers used in this project are:
-- RAX - accumulator register
-- RBX - base register
-- RCX - counter register
-- RDX - data register
+- RAX
+- RBX
+- RCX
+- RDX
 
-Each 64-bit register has smaller parts.
+I also tested different register sizes, for example RAX, EAX, AX and AL.
 
-For example:
-- RAX - 64 bits
-- EAX - 32 bits
-- AX - 16 bits
-- AH - upper 8 bits of AX
-- AL - lower 8 bits of AX
+I learned that these registers are connected. For example, changing AL changes part of RAX. When we write a value to EAX, the upper 32 bits of RAX become zero.
 
-The same structure applies to RBX, RCX, and RDX.
+### Special Registers
 
-When AL or AX is modified, the other bits of RAX remain unchanged.
-
-When EAX is modified in x86-64, the upper 32 bits of RAX are automatically cleared.
-
-### Special-Purpose Registers
-
-| Register | Purpose |
+| Register | Description |
 |---|---|
-| RIP | Stores the address of the next instruction |
-| RFLAGS | Stores processor status flags |
-| RSP | Points to the top of the stack |
-| RBP | Used as a base pointer for stack data |
-| CS | Code segment register |
-| DS | Data segment register |
-| SS | Stack segment register |
-| ES | Extra segment register |
+| RIP | Shows the next instruction |
+| RFLAGS | Stores processor flags |
+| RSP | Points to the stack |
+| RBP | Used for stack operations |
+| CS | Code segment |
+| DS | Data segment |
+| SS | Stack segment |
+| ES | Extra segment |
 
-General-purpose registers are used for calculations. Special-purpose registers control program execution, memory organization, and processor status.
+I also checked some of these registers using the SASM debugger.
 
-RIP changes as the processor executes instructions because it points to the next instruction.
+### Screenshots
 
-### Register Screenshots
+Add register screenshots here.
 
-Add screenshots from SASM here.
+## 3. Addressing Modes
 
-## Addressing Modes
+I tested different ways to access data.
 
-This project demonstrates four memory addressing methods.
+**Register addressing**
 
-### Register Addressing
+Used two registers to move values:
 
-Example:
+```asm
+mov rax, rbx
+```
 
-    mov rax, rbx
+**Immediate addressing**
 
-The source operand is RBX and the destination is RAX.
+Used direct numbers:
 
-### Immediate Addressing
+```asm
+mov rcx, 100
+mov rdx, 0x1234
+```
 
-Examples:
+**Direct addressing**
 
-    mov rcx, 100
-    mov rdx, 0x1234
+Loaded the first value from the array.
 
-Immediate addressing uses constant values directly in instructions.
+**Register indirect addressing**
 
-### Direct Memory Addressing
+Used RBX to store the address of the array and accessed the value through it.
 
-    mov rax, [numbers]
+**Indexed addressing**
 
-The first array element is loaded directly into RAX.
+Used an index register to access different array elements.
 
-### Register Indirect Addressing
+Each number in my array takes 8 bytes, so I used a scale of 8.
 
-    lea rbx, [numbers]
-    mov rax, [rbx]
+The array values were:
 
-RBX stores the address of the array. The value is accessed through that address.
+10, 20, 30, 40, 50.
 
-### Based-Indexed Addressing
+### Screenshots
 
-    mov rax, [rbx + rcx*8]
+Add addressing screenshots here.
 
-The effective address is calculated using a base register, an index register, and a scale.
+## 4. Processor Flags
 
-### Displacement Addressing
+I tested four processor flags:
 
-Examples:
+- ZF - Zero Flag
+- CF - Carry Flag
+- SF - Sign Flag
+- OF - Overflow Flag
 
-    mov rax, [rbx + 8]
-    mov rax, [rbx + 16]
-    mov rax, [rbx + 32]
-
-Each array element occupies 8 bytes.
-
-The effective address is calculated as:
-
-    Base + Index * Scale + Displacement
-
-### Addressing Results
-
-| Element | Expected Value |
-|---|---:|
-| First | 10 |
-| Second | 20 |
-| Third | 30 |
-| Fifth | 50 |
-
-### Addressing Screenshots
-
-Add screenshots from SASM here.
-
-## Processor Flags
-
-Processor flags show information about arithmetic operations.
-
-| Flag | Meaning |
-|---|---|
-| ZF | Set when the result is zero |
-| CF | Indicates unsigned carry or borrow |
-| SF | Shows the sign bit of the result |
-| OF | Indicates signed overflow |
-
-### Flag Experiment Results
+Here are the results:
 
 | Operation | Result | ZF | CF | SF | OF |
-|---|---|---:|---:|---:|---:|
+|---|---|---|---|---|---|
 | 25 - 25 | 0 | 1 | 0 | 0 | 0 |
-| 3 - 5 (16-bit) | 0xFFFE | 0 | 1 | 1 | 0 |
-| 127 + 1 (8-bit) | 0x80 | 0 | 0 | 1 | 1 |
+| 3 - 5 | 0xFFFE | 0 | 1 | 1 | 0 |
+| 127 + 1 | 0x80 | 0 | 0 | 1 | 1 |
 
-The Zero Flag becomes 1 when the result is zero.
+ZF becomes 1 when the result is zero.
 
-The Carry Flag becomes 1 when unsigned subtraction needs a borrow.
+CF shows if an unsigned operation needs a carry or borrow.
 
-The Sign Flag follows the most significant bit of the result.
+SF depends on the highest bit of the result.
 
-The Overflow Flag becomes 1 when a signed calculation produces a result outside the allowed range.
+OF shows when a signed calculation goes outside its allowed range.
 
-For an 8-bit signed number, the maximum positive value is 127. Adding 1 produces 0x80, which represents -128 in signed 8-bit format.
+I checked the flags using the SASM debugger.
 
-Unsigned carry and signed overflow are different conditions.
+### Screenshots
 
-### Flag Screenshots
+Add flag screenshots here.
 
-Add screenshots from SASM here.
+## 5. Bitwise Operations
 
-## Bitwise Operations
+I used two values:
 
-The program uses two 8-bit values:
+- bit_a = 0x3C
+- bit_b = 0x0F
 
-    bit_a = 0x3C
-    bit_b = 0x0F
-
-### Binary Representation
-
-| Operation | Operand A | Operand B | Result |
-|---|---|---|---|
-| AND | 00111100 | 00001111 | 00001100 |
-| OR | 00111100 | 00001111 | 00111111 |
-| XOR | 00111100 | 00001111 | 00110011 |
-| NOT | 00111100 | -------- | 11000011 |
-
-### Results
+I tested four operations.
 
 | Operation | Result |
 |---|---|
@@ -188,44 +131,9 @@ The program uses two 8-bit values:
 | XOR | 0x33 |
 | NOT | 0xC3 |
 
-AND keeps a bit set only when both bits are 1.
+Binary results:
 
-OR sets a bit when at least one of the bits is 1.
-
-XOR sets a bit when the two bits are different.
-
-NOT changes every bit to its opposite.
-
-NOT does not modify processor flags.
-
-### Bitwise Screenshots
-
-Add screenshots from SASM here.
-
-## Instructions to Compile and Run
-
-Requirements:
-- Windows
-- SASM
-- NASM
-- x86-64 architecture
-
-Steps:
-
-1. Open SASM.
-2. Select NASM as the assembler.
-3. Select x86-64 architecture.
-4. Open register_analyzer.asm.
-5. Build and run the program.
-6. Use the debugger to inspect registers and memory.
-7. Set breakpoints at the experiment labels.
-8. Take screenshots of the results.
-
-Source file: src/register_analyzer.asm
-
-## Reflection
-
-During this assignment, I learned more about x86-64 registers and how their different sizes are connected. I also learned how memory addressing works and how to access array elements using registers, indexes, and displacement.
-
-I practiced working with processor flags and bitwise operations. One challenge was understanding how smaller registers affect larger registers and how different arithmetic operations change processor flags. Using the SASM debugger helped me understand what happens during program execution.
-
+| Operation | A | B | Result |
+|---|---|---|---|
+| AND | 00111100 | 00001111 | 00001100 |
+| OR | 001
